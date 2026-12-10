@@ -4,6 +4,10 @@ import pandas as pd
 configfile: "config/config.yaml"
 
 unit_table = pd.read_table(config["samples"], index_col=0)
+# 样本名可能是纯数字（如 3714、3734）：pandas 会把索引推断成 int64，
+# 而 snakemake 的 wildcards.sample 始终是字符串，直接查表会 KeyError。
+# 因此统一把索引转成 str，纯数字与字母数字样本名都能匹配。
+unit_table.index = unit_table.index.astype(str)
 
 
 rule all:
